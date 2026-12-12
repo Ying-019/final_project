@@ -21,3 +21,6 @@ Thumbs.db
 # 編輯器設定
 .vscode/
 .idea/
+
+# 個人 AI 開發規則（不上傳）
+codex.md
