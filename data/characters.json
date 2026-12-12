@@ -1,0 +1,224 @@
+{
+  "students": [
+    {
+      "id": "A",
+      "name": "李家綺",
+      "college": "外語學院",
+      "description": "中規中矩認真上課的學生 想加入爵士音樂社充實社團活動",
+      "base_stats": {
+        "intelligence": 12,
+        "romance": 14,
+        "social": 14,
+        "fitness": 12
+      },
+      "event_multipliers": {
+        "social": 2,
+        "professor_affection": 1.5
+      },
+      "base_major_event_success_rate": 0.5,
+      "midterm_die_weights": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      }
+    },
+    {
+      "id": "B",
+      "name": "林嘉豪",
+      "college": "法學院",
+      "description": "喜歡做出一些無法讓人理解的舉動，雖然成績很好但不是教授喜歡的類型的那種學生",
+      "base_stats": {
+        "intelligence": 21,
+        "romance": 9,
+        "social": 7,
+        "fitness": 13
+      },
+      "event_multipliers": {
+        "romance": 0.5,
+        "intelligence": 1.5,
+        "social": 0.5,
+        "fitness": 2
+      },
+      "base_major_event_success_rate": 0.5,
+      "midterm_die_weights": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      }
+    },
+    {
+      "id": "C",
+      "name": "顧北辰",
+      "college": "外語學院",
+      "description": "油嘴滑舌，滿嘴跑火車，用花言巧語合理化翹課行為",
+      "base_stats": {
+        "intelligence": 10,
+        "romance": 13,
+        "social": 18,
+        "fitness": 11
+      },
+      "event_multipliers": {
+        "social": 2,
+        "intelligence": 0.5,
+        "romance": 2,
+        "professor_affection": 1.5
+      },
+      "base_major_event_success_rate": 0.5,
+      "midterm_die_weights": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      }
+    },
+    {
+      "id": "D",
+      "name": "王婉婷",
+      "college": "國務院",
+      "description": "受人歡迎追捧，智力在線，愛參加活動，就是容易感冒，常缺課",
+      "base_stats": {
+        "intelligence": 15,
+        "romance": 18,
+        "social": 14,
+        "fitness": 7
+      },
+      "event_multipliers": {
+        "social": 1.5,
+        "intelligence": 1.5,
+        "professor_affection": 0.8
+      },
+      "base_major_event_success_rate": 0.5,
+      "midterm_die_weights": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      }
+    },
+    {
+      "id": "E",
+      "name": "侯里燮",
+      "college": "社科院",
+      "description": "上課不專心，都在看盤，下課都把虧掉的錢發洩在健身上",
+      "base_stats": {
+        "intelligence": 11,
+        "romance": 10,
+        "social": 10,
+        "fitness": 20
+      },
+      "event_multipliers": {},
+      "base_major_event_success_rate": 0.7,
+      "midterm_die_weights": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 2,
+        "5": 2,
+        "6": 2
+      }
+    },
+    {
+      "id": "F",
+      "name": "王子天崩開局穿越整頓翹課者顧北辰",
+      "college": "商學院",
+      "description": "上大學唯一的目標是拿完四年的所有書卷獎，愛發言，閒來沒事時喜歡去商院圖書館",
+      "base_stats": {
+        "intelligence": 19,
+        "romance": 10,
+        "social": 11,
+        "fitness": 9
+      },
+      "event_multipliers": {
+        "social": 0.5,
+        "professor_affection": 2,
+        "intelligence": 1.5
+      },
+      "base_major_event_success_rate": 0.5,
+      "midterm_die_weights": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      }
+    }
+  ],
+  "professors": [
+    {
+      "id": "甲",
+      "name": "梅友墘",
+      "description": "很梅友特色的教授",
+      "credits": 3,
+      "ease": 3,
+      "sweetness": 4,
+      "base_exam_score": 80,
+      "exam_score_multiplier": 1.2,
+      "initial_affection": 30,
+      "max_affection": 50,
+      "affection_multiplier": 1.0
+    },
+    {
+      "id": "乙",
+      "name": "柳如煙",
+      "description": "高冷女教授 心眼子多",
+      "credits": 3,
+      "ease": 1,
+      "sweetness": 1,
+      "base_exam_score": 80,
+      "exam_score_multiplier": 0.6,
+      "initial_affection": 30,
+      "max_affection": 50,
+      "affection_multiplier": 0.6
+    },
+    {
+      "id": "丙",
+      "name": "林嘉菇",
+      "description": "綽號忍者龜 最佛心教授",
+      "credits": 3,
+      "ease": 5,
+      "sweetness": 5,
+      "base_exam_score": 80,
+      "exam_score_multiplier": 1.4,
+      "initial_affection": 30,
+      "max_affection": 50,
+      "affection_multiplier": 1.4
+    },
+    {
+      "id": "丁",
+      "name": "傅布啟",
+      "description": "綽號傅教授 但他是教授",
+      "credits": 3,
+      "ease": 2,
+      "sweetness": 4,
+      "base_exam_score": 80,
+      "exam_score_multiplier": 1.2,
+      "initial_affection": 30,
+      "max_affection": 50,
+      "affection_multiplier": 0.8
+    },
+    {
+      "id": "戊",
+      "name": "莊家盈",
+      "description": "最愛在課堂上講故事跟股市",
+      "credits": 3,
+      "ease": 4,
+      "sweetness": 3,
+      "base_exam_score": 80,
+      "exam_score_multiplier": 1.1,
+      "initial_affection": 30,
+      "max_affection": 50,
+      "affection_multiplier": 1.2
+    }
+  ]
+}

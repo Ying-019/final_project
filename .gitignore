@@ -1,0 +1,23 @@
+# Python 暫存檔
+__pycache__/
+*.py[cod]
+
+# 測試產生的暫存
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 虛擬環境
+.venv/
+venv/
+env/
+
+# Mac 系統檔
+.DS_Store
+
+# Windows 系統檔
+Thumbs.db
+
+# 編輯器設定
+.vscode/
+.idea/

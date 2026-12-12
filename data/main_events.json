@@ -1,0 +1,231 @@
+{
+  "main_events": [
+    {
+      "id": 1,
+      "prompt": "陰雨綿綿的九月政大社團聯展來了！\n你選擇逛還是不逛呢？",
+      "choices": [
+        {
+          "id": 1,
+          "text": "不參加社團，四維道右轉進入總圖",
+          "success": {
+            "text": "複習所有第一週的內容，熟記於心",
+            "stat_changes": {
+              "intelligence": 2,
+              "professor_affection": 2
+            }
+          },
+          "failure": {
+            "text": "在四樓沙發上睡著了被熱醒",
+            "stat_changes": {
+              "fitness": -1,
+              "intelligence": -1
+            }
+          }
+        },
+        {
+          "id": 2,
+          "text": "躍躍欲試，大展長才",
+          "success": {
+            "text": "學長姐被驚艷",
+            "stat_changes": {
+              "social": 2
+            }
+          },
+          "failure": {
+            "text": "攤位人太多，只拿到一堆傳單",
+            "stat_changes": {
+              "fitness": -1,
+              "social": -1
+            }
+          }
+        },
+        {
+          "id": 3,
+          "text": "跟學姐/學長要IG",
+          "success": {
+            "text": "要到IG，睡覺都在笑",
+            "stat_changes": {
+              "romance": 1,
+              "fitness": 1
+            }
+          },
+          "failure": {
+            "text": "社死，準備被笑到畢業",
+            "stat_changes": {
+              "social": -2,
+              "romance": -2
+            }
+          }
+        },
+        {
+          "id": 4,
+          "text": "直奔健身房練腿",
+          "success": {
+            "text": "認識政大雄鷹球員，請教練腿秘笈",
+            "stat_changes": {
+              "fitness": 1,
+              "social": 1
+            }
+          },
+          "failure": {
+            "text": "太久沒深蹲，走回宿舍時腿軟踩到噴水地磚還滑倒",
+            "stat_changes": {
+              "fitness": -1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "系烤！",
+      "choices": [
+        {
+          "id": 1,
+          "text": "嚴肅拒絕，前往中正衝刺期中考",
+          "success": {
+            "text": "期中考順起來",
+            "stat_changes": {
+              "professor_affection": 2,
+              "intelligence": 1
+            }
+          },
+          "failure": {
+            "text": "聞到烤肉香，餓了，跑去政大烤場買東西吃",
+            "stat_changes": {
+              "intelligence": -1,
+              "fitness": -1
+            }
+          }
+        },
+        {
+          "id": 2,
+          "text": "擔任烤肉員，把完美熟度的肉片跟吐司給心儀對象",
+          "success": {
+            "text": "完美火候，成功搭上話，ㄅ級分",
+            "stat_changes": {
+              "romance": 1,
+              "social": 1
+            }
+          },
+          "failure": {
+            "text": "肉片太老了，狗都不吃，旁邊的流浪狗吃了一口吐出來",
+            "stat_changes": {
+              "romance": -2
+            }
+          }
+        },
+        {
+          "id": 3,
+          "text": "主動負責扛烤肉器材",
+          "success": {
+            "text": "成功搬過道南橋，學長姐刮目相看",
+            "stat_changes": {
+              "fitness": 1,
+              "social": 1
+            }
+          },
+          "failure": {
+            "text": "搬下樓梯扭到腳，飲料用的冰塊拿來敷腳",
+            "stat_changes": {
+              "fitness": -2
+            }
+          }
+        },
+        {
+          "id": 4,
+          "text": "主動當炒熱氣氛的嗨咖",
+          "success": {
+            "text": "歌喉讚！成為系上風雲人物",
+            "stat_changes": {
+              "social": 2,
+              "romance": 1
+            }
+          },
+          "failure": {
+            "text": "冷笑話不好笑，最怕空氣突然安靜",
+            "stat_changes": {
+              "social": -2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "目標提前打破大二聖誕魔咒！",
+      "choices": [
+        {
+          "id": 1,
+          "text": "拒當戀愛腦！書本才是我的真愛",
+          "success": {
+            "text": "戴上耳機專注，考古題嫻熟於心",
+            "stat_changes": {
+              "professor_affection": 2,
+              "intelligence": 2
+            }
+          },
+          "failure": {
+            "text": "看到圖書館都是情侶，大破防，書一點都讀不下去",
+            "stat_changes": {
+              "intelligence": -1,
+              "romance": -2
+            }
+          }
+        },
+        {
+          "id": 2,
+          "text": "約出心儀的同學逛聖誕市集",
+          "success": {
+            "text": "燈光美氣氛佳，曖昧氛圍，順利在大一破除魔咒",
+            "set_stats_to_max": [
+              "romance"
+            ],
+            "set_flags": {
+              "broke_curse": true
+            }
+          },
+          "failure": {
+            "text": "寒流來襲，邀請對方把手放在口袋裡面，被拒絕，前往指南派出所 人好看要抱抱，人醜叫被告",
+            "stat_changes": {
+              "romance": -3
+            }
+          }
+        },
+        {
+          "id": 3,
+          "text": "和同系同學前往聖誕表演早早卡位第一排",
+          "success": {
+            "text": "成功跟表演藝人合照，人人稱羨",
+            "stat_changes": {
+              "social": 3
+            }
+          },
+          "failure": {
+            "text": "天氣太冷，感冒，期末不用讀了",
+            "stat_changes": {
+              "intelligence": -3
+            }
+          }
+        },
+        {
+          "id": 4,
+          "text": "健身房才是我最好的朋友",
+          "success": {
+            "text": "只要天天練深蹲，就像漫步在倫敦",
+            "stat_changes": {
+              "fitness": 3
+            }
+          },
+          "failure": {
+            "text": "暖身不足，訓練效果砍半，還浪費時間",
+            "stat_changes": {
+              "intelligence": -1,
+              "fitness": -1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

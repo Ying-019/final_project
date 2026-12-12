@@ -1,0 +1,108 @@
+{
+  "academic_tiers": {
+    "honors": {
+      "min_inclusive": 88,
+      "label": "書卷獎",
+      "text": "教授很愛你，拿下書卷獎"
+    },
+    "pass": {
+      "min_inclusive": 65,
+      "max_exclusive": 88,
+      "label": "過！"
+    },
+    "retake": {
+      "max_exclusive": 65,
+      "label": "重修就好"
+    }
+  },
+  "stat_tiers": {
+    "social": {
+      "low": {
+        "max_exclusive": 12
+      },
+      "medium": {
+        "min_inclusive": 12,
+        "max_exclusive": 18
+      },
+      "high": {
+        "min_inclusive": 18
+      }
+    },
+    "fitness": {
+      "low": {
+        "max_exclusive": 12
+      },
+      "medium": {
+        "min_inclusive": 12,
+        "max_exclusive": 18
+      },
+      "high": {
+        "min_inclusive": 18
+      }
+    }
+  },
+  "labels": {
+    "social": {
+      "value": 25,
+      "label": "社交恐怖份子"
+    },
+    "romance": {
+      "flag": "broke_curse",
+      "when_true": "恨帥潮/美潮",
+      "when_false": "單身萬歲"
+    }
+  },
+  "comments": {
+    "honors": {
+      "high": {
+        "high": "六邊形戰士",
+        "medium": "全能社交卷王",
+        "low": "當代蕭邦／林黛玉"
+      },
+      "medium": {
+        "high": "好好學生",
+        "medium": "中規中矩學霸",
+        "low": "爆肝書卷獎得主"
+      },
+      "low": {
+        "high": "我乃曠野裡獨來獨往的一匹狼",
+        "medium": "圖書館隱形卷王",
+        "low": "燃盡自我的孤高卷王"
+      }
+    },
+    "pass": {
+      "high": {
+        "high": "校園風雲人物",
+        "medium": "系上人氣王",
+        "low": "夜唱熬夜交際花"
+      },
+      "medium": {
+        "high": "健康陽光歐趴生",
+        "medium": "政大路人",
+        "low": "木柵雨季受害者"
+      },
+      "low": {
+        "high": "自律型體育健將",
+        "medium": "低調佛系歐趴族",
+        "low": "宿舍邊緣躺平族"
+      }
+    },
+    "retake": {
+      "high": {
+        "high": "快樂重修肌肉夯哥／夯姐",
+        "medium": "社團忙到忘記考試",
+        "low": "信義區派對烈士"
+      },
+      "medium": {
+        "high": "四肢發達重修生",
+        "medium": "明年再來有緣人",
+        "low": "水逆體虛重修生"
+      },
+      "low": {
+        "high": "孤獨的健身房戰士",
+        "medium": "神秘失蹤人口",
+        "low": "徹底躺平的政大幽靈"
+      }
+    }
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "draw_count": 3,
+  "allow_repeats": false,
+  "random_events": [
+    {
+      "id": "a",
+      "prompt": "你看到政大馬拉松表單，去不去？",
+      "choices": [
+        {
+          "id": 1,
+          "text": "跑完，展現健身房的成果",
+          "outcome": {
+            "stat_changes": {
+              "fitness": 2,
+              "social": 1
+            }
+          }
+        },
+        {
+          "id": 2,
+          "text": "不去，睡到飽",
+          "outcome": {
+            "stat_changes": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "prompt": "朋友揪你去吃七折撈，去還是不去？",
+      "choices": [
+        {
+          "id": 1,
+          "text": "吃爆，但太辣了拉肚子",
+          "outcome": {
+            "stat_changes": {
+              "social": 1,
+              "romance": 1,
+              "fitness": -1
+            }
+          }
+        },
+        {
+          "id": 2,
+          "text": "說自己有事實際上是去偷卷",
+          "outcome": {
+            "stat_changes": {
+              "social": -1,
+              "intelligence": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "prompt": "遇到雷室友，如何處理？",
+      "choices": [
+        {
+          "id": 1,
+          "text": "發Dcard跟校版大爆破，公審室友",
+          "outcome": {
+            "stat_changes": {
+              "social": -2,
+              "fitness": 2
+            }
+          }
+        },
+        {
+          "id": 2,
+          "text": "選擇忍耐，但睡不著覺",
+          "outcome": {
+            "stat_changes": {
+              "social": 2,
+              "fitness": -2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "prompt": "開堂首節課是早8，翹不翹？",
+      "choices": [
+        {
+          "id": 1,
+          "text": "翹課！10.起床去吃古早味",
+          "outcome": {
+            "stat_changes": {
+              "professor_affection": -2,
+              "intelligence": -1
+            }
+          }
+        },
+        {
+          "id": 2,
+          "text": "乖乖上早八",
+          "outcome": {
+            "stat_changes": {
+              "professor_affection": 2,
+              "intelligence": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "e",
+      "prompt": "教授要求創群，組員好還是壞呢？",
+      "choices": [
+        {
+          "id": 1,
+          "text": "主動找教授問問題",
+          "outcome": {
+            "stat_changes": {
+              "professor_affection": 2,
+              "intelligence": 1
+            }
+          }
+        },
+        {
+          "id": 2,
+          "text": "全組一起躺平，變身酒肉朋友",
+          "outcome": {
+            "stat_changes": {
+              "professor_affection": -2,
+              "intelligence": -1,
+              "social": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "prompt": "台股股災，上課看盤大破防",
+      "choices": [
+        {
+          "id": 1,
+          "text": "歐印生活費，後續大漲，成為政大小股神，整個人好起來",
+          "outcome": {
+            "stat_changes": {
+              "fitness": 1,
+              "social": 2
+            }
+          }
+        },
+        {
+          "id": 2,
+          "text": "撤退認賠，大受打擊",
+          "outcome": {
+            "stat_changes": {
+              "fitness": -3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "prompt": "上台報告怎麼做？",
+      "choices": [
+        {
+          "id": 1,
+          "text": "全程看稿",
+          "outcome": {
+            "stat_changes": {
+              "professor_affection": -3,
+              "intelligence": -1
+            },
+            "text": "被教授爆噴"
+          }
+        },
+        {
+          "id": 2,
+          "text": "好好準備，一人凱瑞全組",
+          "outcome": {
+            "stat_changes": {
+              "professor_affection": 3,
+              "intelligence": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "prompt": "期末週上演馬英九還我傘，在中正圖書館傘被偷了",
+      "choices": [
+        {
+          "id": 1,
+          "text": "問路人能不能借撐，順便要到聯絡方式",
+          "outcome": {
+            "stat_changes": {
+              "social": 1,
+              "romance": 1
+            }
+          }
+        },
+        {
+          "id": 2,
+          "text": "跑回宿舍，上山摔倒，還感冒了",
+          "outcome": {
+            "stat_changes": {
+              "fitness": -3
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
