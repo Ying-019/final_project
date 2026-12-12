@@ -1,5 +1,6 @@
 """依玩家選項結算大事件與隨機事件。"""
 
+from decimal import Decimal
 from random import Random
 from typing import Literal, TypedDict
 
@@ -16,6 +17,7 @@ class EventResult(TypedDict):
 
 class MainEventResult(EventResult):
     success: bool
+    success_rate: Decimal
 
 
 def _get_choice(event: MainEvent | RandomEvent, choice_id: int) -> Choice:
@@ -46,6 +48,7 @@ def resolve_main_event(
         raise ValueError(f"事件 {event.id} 的選項 {choice_id} 缺少結果")
     return {
         "success": success,
+        "success_rate": rate,
         "text": outcome.text or choice.text,
         "stat_changes": _apply_outcome(state, outcome),
     }
