@@ -5,6 +5,7 @@ from decimal import Decimal, DecimalException
 from pathlib import Path
 
 from . import constants as rules
+from .models import EndingData, MainEvent, Professor, RandomEvent, RandomEventSettings, Student
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 STAT_KEYS = set(rules.STAT_NAMES)
@@ -165,6 +166,8 @@ def _validate_events(events, path, event_ids, choice_ids, outcomes, romance_flag
         for choice, choice_path in _records(event["choices"], f"{location}.choices", choice_ids):
             _object(choice, choice_path, ("text", *outcomes))
             _text(choice["text"], f"{choice_path}.text")
+            for field in {"success", "failure", "outcome"}.difference(outcomes):
+                _require(field not in choice, f"{choice_path}.{field}", "此事件類型不適用的結果")
             for field in outcomes:
                 _validate_outcome(choice[field], f"{choice_path}.{field}",
                                   main=field != "outcome", romance_flag=romance_flag)
@@ -233,7 +236,7 @@ def _validate_ending(data):
 
 
 def load_game_data(data_dir=DATA_DIR):
-    """回傳角色、教授、大事件、隨機事件、抽選設定與結局資料。
+    """回傳包含各類遊戲資料物件的字典。
 
     小數以 Decimal 保留。檔案或欄位有錯時拋出 DataLoadError。
     """
@@ -256,13 +259,10 @@ def load_game_data(data_dir=DATA_DIR):
              "必須為 false，隨機事件不得重複")
 
     return {
-        "students": characters["students"],
-        "professors": characters["professors"],
-        "main_events": main["main_events"],
-        "random_events": random["random_events"],
-        "random_event_settings": {
-            "draw_count": random["draw_count"],
-            "allow_repeats": random["allow_repeats"],
-        },
-        "ending": ending,
+        "students": [Student.from_dict(student) for student in characters["students"]],
+        "professors": [Professor.from_dict(professor) for professor in characters["professors"]],
+        "main_events": [MainEvent.from_dict(event) for event in main["main_events"]],
+        "random_events": [RandomEvent.from_dict(event) for event in random["random_events"]],
+        "random_event_settings": RandomEventSettings.from_dict(random),
+        "ending": EndingData.from_dict(ending),
     }
