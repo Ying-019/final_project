@@ -70,13 +70,15 @@ class Game:
         """回傳階段鍵、顯示名稱、題目、選項與該階段所需的資料。"""
         phase = self._current_phase()
         step: dict[str, Any] = {"phase": phase, "phase_name": STAGE_NAMES[phase]}
+        if self._state is not None:
+            step["stats"] = self._state.stats.copy()
         if phase == "character_selection":
             return {
                 **step,
                 "prompt": "請選擇角色",
                 "options": [
                     {"id": student.id, "text": student.name, "college": student.college,
-                     "description": student.description}
+                     "description": student.description, "base_stats": student.base_stats.copy()}
                     for student in self._students.values()
                 ],
             }
