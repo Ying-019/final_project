@@ -1,17 +1,29 @@
 import tkinter as tk
 from tkinter import messagebox
 from decimal import Decimal
+from pathlib import Path
 
 if not __package__:
     import sys
-    from pathlib import Path
 
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from game.constants import AFFECTION_MAX, PROFESSOR_AFFECTION, STAT_MAX, STAT_NAMES
+from game.constants import (
+    AFFECTION_MAX, FITNESS, INTELLIGENCE, PROFESSOR_AFFECTION, ROMANCE, SOCIAL,
+    STAT_MAX, STAT_NAMES,
+)
 from game.data_loader import DataLoadError
+from game.ending import stat_tier
 from game.engine import Game, GameError
 
+
+ASSET_DIR = Path(__file__).resolve().parent.parent / "assets"
+ALLOCATION_ICONS = {
+    INTELLIGENCE: "icon_intel.png",
+    ROMANCE: "icon_romance.png",
+    SOCIAL: "icon_social.png",
+    FITNESS: "icon_fitness.png",
+}
 
 STAT_LABELS = {**STAT_NAMES, PROFESSOR_AFFECTION: "教授好感度"}
 
@@ -36,6 +48,8 @@ class BossyProfessorGameUI:
 
         self.game = Game()
         self.show_start = True
+        self._images = {}
+        self.student_id = None
 
         # 建立頂部狀態列 (初始隱藏，進遊戲後顯示)
         self.top_bar = tk.Frame(self.root, bg="#2C3E50", height=60)
@@ -75,6 +89,12 @@ class BossyProfessorGameUI:
         stats.append(f"教授好感: {format_value(step['affection'])}/{AFFECTION_MAX}")
         self.lbl_stats.config(text="  |  ".join(stats))
 
+    def load_image(self, *parts):
+        path = ASSET_DIR.joinpath(*parts)
+        if path not in self._images:
+            self._images[path] = tk.PhotoImage(master=self.root, file=str(path))
+        return self._images[path]
+
     def clear_container(self):
         for widget in self.main_container.winfo_children():
             widget.destroy()
@@ -85,6 +105,7 @@ class BossyProfessorGameUI:
         except (DataLoadError, ValueError) as error:
             messagebox.showerror("無法開始遊戲", str(error))
             return
+        self.student_id = None
         self.show_start = False
         self.render_current_stage()
 
@@ -124,6 +145,7 @@ class BossyProfessorGameUI:
                 desc=step["prompt"],
                 options=step["options"],
                 is_major=phase.startswith("main_event_"),
+                event_id=step["event_id"],
             )
 
     # ==========================================
@@ -133,12 +155,8 @@ class BossyProfessorGameUI:
         frame = tk.Frame(self.main_container, bg="#F5F3EF")
         frame.place(relx=0.5, rely=0.5, anchor="center")
 
-        # 預留給美術組放主視覺圖的區塊
-        art_placeholder = tk.Label(
-            frame, text="【美術組主視覺預留區 600x260】\n《霸道教授愛上我》封面插畫",
-            width=65, height=12, bg="#D5D8DC", fg="#566573", font=self.font_subtitle, relief="ridge"
-        )
-        art_placeholder.pack(pady=15)
+        cover = self.load_image("cover.png")
+        tk.Label(frame, image=cover, bg="#F5F3EF", borderwidth=0).pack(pady=15)
 
         tk.Label(frame, text="霸道教授愛上我", font=("Microsoft JhengHei", 28, "bold"), bg="#F5F3EF", fg="#2C3E50").pack(pady=5)
         tk.Label(frame, text="政大一學期生存與戀愛模擬器", font=self.font_subtitle, bg="#F5F3EF", fg="#7F8C8D").pack(pady=5)
@@ -181,8 +199,8 @@ class BossyProfessorGameUI:
             card.grid_columnconfigure(1, weight=1)
             card.grid_rowconfigure(0, weight=1)
 
-            avatar = tk.Label(card, text="頭像\n預留", width=7, height=4,
-                              bg="#EAECEE", fg="#7F8C8D", font=self.font_small)
+            portrait = self.load_image("characters", f"char_{option['id']}_portrait.png")
+            avatar = tk.Label(card, image=portrait, bg="white", borderwidth=0)
             avatar.grid(row=0, column=0, sticky="n", padx=(0, 10))
 
             info_frame = tk.Frame(card, bg="white")
@@ -204,7 +222,9 @@ class BossyProfessorGameUI:
             btn.grid(row=1, column=0, columnspan=2, sticky="e", pady=(4, 0))
 
     def on_select_character(self, student_id):
-        if self.submit_choice(student_id) is not None:
+        result = self.submit_choice(student_id)
+        if result is not None:
+            self.student_id = result["student_id"]
             self.render_current_stage()
 
     def build_allocation_screen(self, step):
@@ -233,7 +253,9 @@ class BossyProfessorGameUI:
         for option in step["options"]:
             key, maximum = option["id"], option["max_points"]
             row = tk.Frame(panel, bg="white")
-            row.pack(fill="x", pady=12)
+            row.pack(fill="x", pady=6)
+            icon = self.load_image("icons", ALLOCATION_ICONS[key])
+            tk.Label(row, image=icon, bg="white", borderwidth=0).pack(side="left", padx=(0, 8))
             tk.Label(row, text=f"{option['text']}（最多 {maximum} 點）", font=self.font_subtitle,
                      bg="white", width=24, anchor="w").pack(side="left")
             tk.Button(row, text="－", font=self.font_btn, width=3,
@@ -255,7 +277,7 @@ class BossyProfessorGameUI:
     # ==========================================
     # 畫面 D：通用事件介面 (大事件 4選1 / 隨機事件 2選1)
     # ==========================================
-    def build_event_screen(self, stage_tag, title, desc, options, is_major=True):
+    def build_event_screen(self, stage_tag, title, desc, options, *, is_major, event_id):
         # 上半部：事件標題 + 美術插圖區 + 劇情文字
         top_box = tk.Frame(self.main_container, bg="#F5F3EF")
         top_box.pack(fill="x", padx=50, pady=15)
@@ -266,17 +288,16 @@ class BossyProfessorGameUI:
         content_row = tk.Frame(top_box, bg="white", bd=1, relief="solid", padx=15, pady=15)
         content_row.pack(fill="x")
 
-        # 美術事件插圖預留框
-        art_box = tk.Label(
-            content_row, text="【美術事件插圖】\n260 x 160", width=28, height=8,
-            bg="#D6EAF8", fg="#2874A6", font=self.font_small
-        )
-        art_box.pack(side="left", padx=(0, 20))
+        if is_major:
+            illustration = self.load_image("events", f"main_event_{event_id}.png")
+            tk.Label(content_row, image=illustration, bg="white", borderwidth=0).pack(
+                side="left", padx=(0, 20)
+            )
 
         # 劇情描述文字框
         lbl_desc = tk.Label(
             content_row, text=desc, font=self.font_body, bg="white", fg="#333333",
-            wraplength=520, justify="left", anchor="nw"
+            wraplength=520 if is_major else 810, justify="left", anchor="nw"
         )
         lbl_desc.pack(side="left", fill="both", expand=True)
 
@@ -309,8 +330,47 @@ class BossyProfessorGameUI:
         ]
         if changes:
             lines.append("、".join(changes))
-        messagebox.showinfo("事件結算", "\n".join(lines))
-        self.render_current_stage()
+        text = "\n".join(lines)
+        if "success" in result:
+            self.show_main_event_result(result["success"], text)
+        else:
+            messagebox.showinfo("事件結算", text)
+            self.render_current_stage()
+
+    def show_main_event_result(self, success, text):
+        character = f"char_{self.student_id}"
+        outcome = "success" if success else "fail"
+        frames = [
+            self.load_image("animations", character, f"{character}_{outcome}_{index}.png")
+            for index in (1, 2)
+        ]
+        dialog = tk.Toplevel(self.root)
+        dialog.title("事件結算")
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        dialog.configure(bg="#F5F3EF")
+
+        animated = tk.Label(dialog, image=frames[0], bg="#F5F3EF", borderwidth=0)
+        animated.pack(padx=24, pady=(16, 8))
+        tk.Label(dialog, text=text, font=self.font_body, bg="#F5F3EF",
+                 wraplength=460, justify="left").pack(padx=24, pady=8)
+
+        def animate(index):
+            nonlocal timer
+            animated.config(image=frames[index])
+            timer = dialog.after(280, animate, 1 - index)
+
+        def close_result():
+            dialog.after_cancel(timer)
+            dialog.destroy()
+            self.render_current_stage()
+
+        timer = dialog.after(280, animate, 1)
+        dialog.protocol("WM_DELETE_WINDOW", close_result)
+        button = tk.Button(dialog, text="繼續", font=self.font_btn, command=close_result)
+        button.pack(pady=(8, 16))
+        dialog.grab_set()
+        button.focus_set()
 
     def build_midterm_dice_screen(self):
         frame = tk.Frame(self.main_container, bg="#F5F3EF")
@@ -322,32 +382,43 @@ class BossyProfessorGameUI:
             font=self.font_body, bg="#F5F3EF", fg="#555555"
         ).pack(pady=5)
 
-        self.lbl_dice_result = tk.Label(
-            frame, text="🎲 ？", font=("Microsoft JhengHei", 36, "bold"),
-            bg="white", fg="#E67E22", width=6, height=2, relief="ridge"
-        )
+        idle = self.load_image("dice", "dice_idle.png")
+        self.lbl_dice_result = tk.Label(frame, image=idle, bg="#F5F3EF", borderwidth=0)
         self.lbl_dice_result.pack(pady=20)
 
         self.btn_roll = tk.Button(
-            frame, text="揭曉骰點", font=self.font_subtitle,
+            frame, text="擲骰", font=self.font_subtitle,
             bg="#E67E22", fg="white", width=18, height=2, cursor="hand2",
             command=self.on_roll_dice
         )
         self.btn_roll.pack(pady=10)
 
     def on_roll_dice(self):
+        self.btn_roll.config(state=tk.DISABLED)
         step = self.game.get_current_step()
-        rolled_points = step["rolled_points"]
-        messagebox.showinfo("骰子結果", f"你擲出了 {rolled_points} 點！")
-        self.clear_container()
-        self.build_allocation_screen(step)
+        frames = [self.load_image("dice", f"dice_roll_{index}.png") for index in range(1, 9)]
+        face = self.load_image("dice", f"dice_{step['rolled_points']}.png")
+
+        def finish_roll():
+            self.clear_container()
+            self.build_allocation_screen(step)
+
+        def animate(index):
+            if index == 2 * len(frames):
+                self.lbl_dice_result.config(image=face)
+                self.lbl_dice_result.after(800, finish_roll)
+                return
+            self.lbl_dice_result.config(image=frames[index % len(frames)])
+            self.lbl_dice_result.after(80, animate, index + 1)
+
+        animate(0)
 
     def build_summary_screen(self, step):
         ending = step["ending"]
         tk.Label(self.main_container, text="🎓 學期結束：政大期末成績單與稱號總結", font=self.font_title, bg="#F5F3EF", fg="#2C3E50").pack(pady=15)
 
         # 成績表格區 (對應五位教授)
-        table_frame = tk.Frame(self.main_container, bg="white", bd=2, relief="groove", padx=20, pady=15)
+        table_frame = tk.Frame(self.main_container, bg="white", bd=2, relief="groove", padx=20, pady=8)
         table_frame.pack(padx=50, fill="x")
 
         headers = ["授課教授", "課程特色（涼／甜）", "期末考成績"]
@@ -361,26 +432,19 @@ class BossyProfessorGameUI:
 
         for r, row_data in enumerate(prof_rows, start=1):
             for c, val in enumerate(row_data):
-                tk.Label(table_frame, text=val, font=self.font_body, bg="white", fg="#333333", width=16, pady=5).grid(row=r, column=c, padx=2, pady=2)
+                tk.Label(table_frame, text=val, font=self.font_body, bg="white", fg="#333333", width=16, pady=2).grid(row=r, column=c, padx=2, pady=2)
 
-        # 總平均與標籤總結區
-        result_box = tk.Frame(self.main_container, bg="#FCF3CF", bd=2, relief="ridge", padx=25, pady=15)
-        result_box.pack(padx=50, pady=15, fill="x")
-
-        tk.Label(
-            result_box, text=f"學期總平均：{ending['score']:.2f} 分  ｜  學業判定：【{ending['academic_label']}】",
-            font=self.font_subtitle, bg="#FCF3CF", fg="#B7950B"
-        ).pack(anchor="w")
-
-        tk.Label(
-            result_box, text="結局標籤：" + " ｜ ".join(ending["labels"]),
-            font=self.font_body, bg="#FCF3CF", fg="#2C3E50"
-        ).pack(anchor="w", pady=4)
-
-        tk.Label(
-            result_box, text=f"最終稱號：★ {ending['comment']} ★",
-            font=("Microsoft JhengHei", 18, "bold"), bg="#FCF3CF", fg="#C0392B"
-        ).pack(anchor="w", pady=5)
+        social = stat_tier(ending["stats"][SOCIAL])
+        fitness = stat_tier(ending["stats"][FITNESS], stat=FITNESS)
+        filename = f"cert_{ending['academic_tier']}_{social}_{fitness}.png"
+        certificate = self.load_image("certificates", "endings", filename)
+        canvas = tk.Canvas(self.main_container, width=600, height=216,
+                           highlightthickness=0, borderwidth=0)
+        canvas.pack(pady=12)
+        canvas.create_image(0, 0, anchor="nw", image=certificate)
+        labels = " ｜ ".join(ending["labels"])
+        canvas.create_text(242, 166, width=400, justify="center", font=self.font_small,
+                           fill="#382818", text=f"學期總平均：{ending['score']:.2f} 分\n{labels}")
 
         # 重新遊玩按鈕
         tk.Button(
