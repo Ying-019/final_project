@@ -15,11 +15,11 @@ def _weighted_base_score(professor: Professor) -> Decimal:
 
 
 def exam_score(state: GameState, professor: Professor) -> Decimal:
-    """計算單科考試成績，最高為 100 分。"""
+    """以加權基準成績計算單科分數，智力滿分時直接給 100。"""
     maximum = Decimal(constants.MAX_EXAM_SCORE)
     if is_maxed(state, constants.INTELLIGENCE):
         return maximum
-    return min(maximum, _weighted_base_score(professor) + state.stats[constants.INTELLIGENCE])
+    return min(maximum, _weighted_base_score(professor))
 
 
 def average_base_score(professors: Iterable[Professor]) -> Decimal:

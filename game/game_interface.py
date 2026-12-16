@@ -1,5 +1,23 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import messagebox
+from decimal import Decimal
+
+if not __package__:
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from game.constants import AFFECTION_MAX, PROFESSOR_AFFECTION, STAT_MAX, STAT_NAMES
+from game.data_loader import DataLoadError
+from game.engine import Game, GameError
+
+
+STAT_LABELS = {**STAT_NAMES, PROFESSOR_AFFECTION: "教授好感度"}
+
+
+def format_value(value):
+    return str(int(value)) if value == int(value) else str(value)
 
 class BossyProfessorGameUI:
     def __init__(self, root):
@@ -16,32 +34,8 @@ class BossyProfessorGameUI:
         self.font_small = ("Microsoft JhengHei", 10)
         self.font_btn = ("Microsoft JhengHei", 11, "bold")
 
-        # --- UI 暫存顯示資料 (未來由邏輯組動態更新) ---
-        self.current_stage_idx = 0
-        self.timeline = [
-            "START",       # 0: 開始畫面
-            "SELECT_CHAR", # 1: 選擇角色
-            "ALLOC_PRE",   # 2: 開學分配 (10點)
-            "MAJOR_1",     # 3: 大事件 1 (社團聯展)
-            "RANDOM_1",    # 4: 隨機事件 1
-            "MAJOR_2",     # 5: 大事件 2 (系烤)
-            "RANDOM_2",    # 6: 隨機事件 2
-            "ALLOC_MID",   # 7: 期中分配 (骰子+重分配)
-            "MAJOR_3",     # 8: 大事件 3 (打破聖誕魔咒)
-            "RANDOM_3",    # 9: 隨機事件 3
-            "SUMMARY"      # 10: 期末總結
-        ]
-
-        # 假資料用於顯示介面數值
-        self.ui_stats = {
-            "name": "尚未選擇",
-            "college": "-",
-            "intel": 0,
-            "charm": 0,
-            "social": 0,
-            "body": 0,
-            "prof_affection": 30
-        }
+        self.game = Game()
+        self.show_start = True
 
         # 建立頂部狀態列 (初始隱藏，進遊戲後顯示)
         self.top_bar = tk.Frame(self.root, bg="#2C3E50", height=60)
@@ -59,131 +53,78 @@ class BossyProfessorGameUI:
     # ==========================================
     def setup_top_bar(self):
         self.lbl_char_info = tk.Label(
-            self.top_bar, text="角色：李家綺 (外語學院)", 
+            self.top_bar, text="",
             fg="white", bg="#2C3E50", font=self.font_subtitle
         )
         self.lbl_char_info.pack(side="left", padx=20, pady=12)
 
         self.lbl_stats = tk.Label(
             self.top_bar, 
-            text="智力: 12/25  |  桃花: 14/25  |  社交: 14/25  |  體魄: 12/25  |  教授好感: 30/50",
+            text="",
             fg="#F1C40F", bg="#2C3E50", font=self.font_body
         )
         self.lbl_stats.pack(side="right", padx=20, pady=12)
 
-    def update_top_bar(self):
-        s = self.ui_stats
-        self.lbl_char_info.config(text=f"角色：{s['name']}（{s['college']}）")
-        self.lbl_stats.config(
-            text=f"智力: {s['intel']}/25  |  桃花: {s['charm']}/25  |  社交: {s['social']}/25  |  體魄: {s['body']}/25  |  教授好感: {s['prof_affection']}/50"
-        )
+    def update_top_bar(self, step):
+        student = step["student"]
+        self.lbl_char_info.config(text=f"角色：{student['name']}（{student['college']}）")
+        stats = [
+            f"{label}: {format_value(step['stats'][stat])}/{STAT_MAX}"
+            for stat, label in STAT_NAMES.items()
+        ]
+        stats.append(f"教授好感: {format_value(step['affection'])}/{AFFECTION_MAX}")
+        self.lbl_stats.config(text="  |  ".join(stats))
 
-    # ==========================================
-    # 2. 畫面切換控制器
-    # ==========================================
     def clear_container(self):
         for widget in self.main_container.winfo_children():
             widget.destroy()
 
-    def next_stage(self):
-        if self.current_stage_idx < len(self.timeline) - 1:
-            self.current_stage_idx += 1
-            self.render_current_stage()
+    def start_game(self):
+        try:
+            self.game.start()
+        except (DataLoadError, ValueError) as error:
+            messagebox.showerror("無法開始遊戲", str(error))
+            return
+        self.show_start = False
+        self.render_current_stage()
+
+    def submit_choice(self, choice):
+        try:
+            return self.game.submit(choice)
+        except GameError as error:
+            messagebox.showwarning("無法送出選擇", str(error))
+            return None
 
     def render_current_stage(self):
         self.clear_container()
-        stage = self.timeline[self.current_stage_idx]
-
-        # 控制頂部狀態列是否顯示
-        if stage in ["START", "SELECT_CHAR"]:
+        if self.show_start:
             self.top_bar.pack_forget()
-        else:
-            self.top_bar.pack(side="top", fill="x", before=self.main_container)
-            self.update_top_bar()
-
-        # 路由到對應的 UI 畫面
-        if stage == "START":
             self.build_start_screen()
-        elif stage == "SELECT_CHAR":
-            self.build_select_char_screen()
-        elif stage == "ALLOC_PRE":
-            self.build_allocation_screen(mode="PRE")
-        elif stage == "MAJOR_1":
-            self.build_event_screen(
-                stage_tag="【大事件 1 / 3】",
-                title="陰雨綿綿的九月政大社團聯展來了！",
-                desc="四維道上撐滿了雨傘，各社團學長姐熱情招攬。你選擇逛還是不逛呢？",
-                options=[
-                    "選項 1：不參加社團，四維道右轉進入總圖",
-                    "選項 2：躍躍欲試，上台大展長才",
-                    "選項 3：鼓起勇氣跟心儀的學姐/學長要 IG",
-                    "選項 4：管他社團，直奔健身房練腿"
-                ],
-                is_major=True
-            )
-        elif stage == "RANDOM_1":
-            self.build_event_screen(
-                stage_tag="【隨機事件 1 / 3】",
-                title="校園突發事件（範例：政大馬拉松表單）",
-                desc="你在系群看到政大馬拉松報名表單，距離截止只剩一小時，去不去？",
-                options=[
-                    "選項 1：報名跑完！展現健身房的成果",
-                    "選項 2：果斷不去，在宿舍睡到飽"
-                ],
-                is_major=False
-            )
-        elif stage == "MAJOR_2":
-            self.build_event_screen(
-                stage_tag="【大事件 2 / 3】",
-                title="一年一度的系烤之夜！",
-                desc="木柵的夜晚微涼，烤肉香飄滿整個河堤烤場，你要怎麼度過今晚？",
-                options=[
-                    "選項 1：嚴肅拒絕，前往中正圖書館衝刺期中考",
-                    "選項 2：擔任烤肉員，把完美熟度的肉片跟吐司給心儀對象",
-                    "選項 3：主動負責扛烤肉器材過道南橋",
-                    "選項 4：主動當炒熱氣氛的嗨咖"
-                ],
-                is_major=True
-            )
-        elif stage == "RANDOM_2":
-            self.build_event_screen(
-                stage_tag="【隨機事件 2 / 3】",
-                title="校園突發事件（範例：七折撈宵夜局）",
-                desc="朋友晚上十點突然揪你去吃海底撈七折宵夜場，去還是不去？",
-                options=[
-                    "選項 1：吃爆！管他明天早八",
-                    "選項 2：說自己有事，實際上是去圖書館偷卷"
-                ],
-                is_major=False
-            )
-        elif stage == "ALLOC_MID":
+            return
+
+        step = self.game.get_current_step()
+        phase = step["phase"]
+        if phase == "character_selection":
+            self.top_bar.pack_forget()
+            self.build_select_char_screen(step)
+            return
+
+        self.top_bar.pack(side="top", fill="x", before=self.main_container)
+        self.update_top_bar(step)
+        if phase == "initial_allocation":
+            self.build_allocation_screen(step)
+        elif phase == "midterm_allocation":
             self.build_midterm_dice_screen()
-        elif stage == "MAJOR_3":
+        elif phase == "summary":
+            self.build_summary_screen(step)
+        else:
             self.build_event_screen(
-                stage_tag="【大事件 3 / 3】",
-                title="耶誕城與政大聖誕週：提前打破大二聖誕魔咒！",
-                desc="十二月的政大充滿節日氣息，傳說大一沒脫單就會中大二聖誕魔咒...",
-                options=[
-                    "選項 1：拒當戀愛腦！書本才是我的真愛",
-                    "選項 2：約出心儀的同學逛聖誕市集",
-                    "選項 3：和同系同學前往聖誕表演早早卡位第一排",
-                    "選項 4：健身房才是我最好的朋友"
-                ],
-                is_major=True
+                stage_tag=f"【{step['phase_name']}】",
+                title=step["phase_name"],
+                desc=step["prompt"],
+                options=step["options"],
+                is_major=phase.startswith("main_event_"),
             )
-        elif stage == "RANDOM_3":
-            self.build_event_screen(
-                stage_tag="【隨機事件 3 / 3】",
-                title="校園突發事件（範例：馬英九還我傘）",
-                desc="期末週雨下得跟倒的一樣，你走在中正圖書館門口發現傘被偷了！",
-                options=[
-                    "選項 1：問旁邊路人能不能借撐，順便要聯絡方式",
-                    "選項 2：直接淋雨衝回山上宿舍"
-                ],
-                is_major=False
-            )
-        elif stage == "SUMMARY":
-            self.build_summary_screen()
 
     # ==========================================
     # 畫面 A：開始畫面
@@ -205,14 +146,14 @@ class BossyProfessorGameUI:
         btn_start = tk.Button(
             frame, text="開始新學期 ▶", font=("Microsoft JhengHei", 14, "bold"),
             bg="#E74C3C", fg="white", width=20, height=2, cursor="hand2",
-            command=self.next_stage
+            command=self.start_game
         )
         btn_start.pack(pady=25)
 
     # ==========================================
     # 畫面 B：選擇角色 (6位角色卡片排版)
     # ==========================================
-    def build_select_char_screen(self):
+    def build_select_char_screen(self, step):
         tk.Label(
             self.main_container, text="第一步：選擇你的政大學生角色",
             font=self.font_title, bg="#F5F3EF", fg="#2C3E50"
@@ -220,117 +161,96 @@ class BossyProfessorGameUI:
 
         grid_frame = tk.Frame(self.main_container, bg="#F5F3EF")
         grid_frame.pack(padx=30, pady=5, fill="both", expand=True)
+        for column in range(2):
+            grid_frame.grid_columnconfigure(column, weight=1, uniform="character_cards")
 
-        characters = [
-            ("角色 A：李家綺", "外語學院", "智12 桃14 社14 體12", "社交*2 / 教授好感*1.5", "中規中矩認真學生，想加入爵士音樂社"),
-            ("角色 B：林嘉豪", "法學院", "智21 桃9 社7 體13", "智*1.5 體*2 / 桃*0.5 社*0.5", "行為難懂的怪人，成績好但不討教授喜歡"),
-            ("角色 C：顧北辰", "外語學院", "智10 桃13 社18 體11", "社*2 桃*2 好感*1.5 / 智*0.5", "油嘴滑舌滿嘴跑火車，擅長合理化翹課"),
-            ("角色 D：王婉婷", "國務院", "智15 桃18 社14 體7", "社*1.5 智*1.5 / 好感*0.8", "受人追捧愛跑活動，但體弱容易感冒缺課"),
-            ("角色 E：侯里燮", "社科院", "智11 桃10 社10 體20", "大事件70% / 骰子>=4機率2倍", "上課都在看盤，下課把虧的錢發洩在健身"),
-            ("角色 F：王子（穿越版）", "商學院", "智19 桃10 社11 體9", "好感*2 智*1.5 / 社*0.5", "天崩開局穿越整頓顧北辰，目標四年書卷獎")
-        ]
-
-        for idx, (name, col, stats, buff, desc) in enumerate(characters):
+        for idx, option in enumerate(step["options"]):
+            name, col, desc = option["text"], option["college"], option["description"]
+            stats = " ".join(f"{label}{format_value(option['base_stats'][stat])}"
+                             for stat, label in STAT_NAMES.items())
+            bonuses = [f"{STAT_LABELS[stat]} ×{format_value(value)}"
+                       for stat, value in option["event_multipliers"].items()]
+            if len(set(option["die_weights"].values())) > 1:
+                bonuses.append("期中使用加權骰")
+            rate = Decimal(option["base_success_rate"])
+            bonuses.append(f"大事件成功率 {rate.normalize():%}")
+            buff = " / ".join(bonuses)
             row, column = divmod(idx, 2)
-            card = tk.Frame(grid_frame, bg="white", bd=2, relief="groove", padx=15, pady=10)
-            card.grid(row=row, column=column, padx=12, pady=8, sticky="nsew")
-            grid_frame.grid_columnconfigure(column, weight=1)
+            card = tk.Frame(grid_frame, bg="white", bd=2, relief="groove", padx=12, pady=6)
+            card.grid(row=row, column=column, padx=8, pady=5, sticky="nsew")
+            card.grid_columnconfigure(1, weight=1)
+            card.grid_rowconfigure(0, weight=1)
 
-            # 左側預留給美術放角色頭像
-            avatar = tk.Label(card, text="頭像\n預留", width=7, height=4, bg="#EAECEE", fg="#7F8C8D", font=self.font_small)
-            avatar.pack(side="left", padx=(0, 12))
+            avatar = tk.Label(card, text="頭像\n預留", width=7, height=4,
+                              bg="#EAECEE", fg="#7F8C8D", font=self.font_small)
+            avatar.grid(row=0, column=0, sticky="n", padx=(0, 10))
 
-            # 中間文字區
             info_frame = tk.Frame(card, bg="white")
-            info_frame.pack(side="left", fill="both", expand=True)
+            info_frame.grid(row=0, column=1, sticky="nsew")
+            lines = (
+                (f"{name} ｜ {col}", self.font_subtitle, "#2C3E50"),
+                (f"初始：{stats}", self.font_small, "#2980B9"),
+                (f"加成：{buff}", self.font_small, "#D35400"),
+                (desc, self.font_small, "#555555"),
+            )
+            for content, font, color in lines:
+                tk.Label(info_frame, text=content, font=font, bg="white", fg=color,
+                         anchor="w", justify="left", wraplength=320).pack(fill="x")
 
-            tk.Label(info_frame, text=f"{name} ｜ {col}", font=self.font_subtitle, bg="white", fg="#2C3E50", anchor="w").pack(fill="x")
-            tk.Label(info_frame, text=f"初始：{stats}", font=self.font_small, bg="white", fg="#2980B9", anchor="w").pack(fill="x")
-            tk.Label(info_frame, text=f"加成：{buff}", font=self.font_small, bg="white", fg="#D35400", anchor="w").pack(fill="x")
-            tk.Label(info_frame, text=desc, font=self.font_small, bg="white", fg="#555555", anchor="w").pack(fill="x")
-
-            # 右側選擇按鈕
             btn = tk.Button(
                 card, text="選擇", font=self.font_btn, bg="#3498DB", fg="white", width=7, cursor="hand2",
-                command=lambda n=name, c=col: self.on_select_character(n, c)
+                command=lambda student_id=option["id"]: self.on_select_character(student_id)
             )
-            btn.pack(side="right", padx=(10, 0))
+            btn.grid(row=1, column=0, columnspan=2, sticky="e", pady=(4, 0))
 
-    def on_select_character(self, name, college):
-        # TODO: 邏輯組在此載入該角色的真實初始數值與倍率
-        self.ui_stats["name"] = name.split("：")[1]
-        self.ui_stats["college"] = college
-        self.next_stage()
+    def on_select_character(self, student_id):
+        if self.submit_choice(student_id) is not None:
+            self.render_current_stage()
 
-    # ==========================================
-    # 畫面 C：開學前能力分配 (10點：當卷王/談感情/玩社團/去擼鐵)
-    # ==========================================
-    def build_allocation_screen(self, mode="PRE", bonus_points=10):
-        title_text = "開學前規劃：分配你的 10 點精力" if mode == "PRE" else f"期中調整：獲得 {bonus_points} 點新精力並可重配"
-        tk.Label(self.main_container, text=title_text, font=self.font_title, bg="#F5F3EF", fg="#2C3E50").pack(pady=20)
-
-        self.remaining_pts = tk.IntVar(value=bonus_points)
-        lbl_remain = tk.Label(
-            self.main_container, text=f"剩餘可分配點數：{bonus_points} 點",
-            font=self.font_subtitle, bg="#F5F3EF", fg="#E74C3C"
-        )
+    def build_allocation_screen(self, step):
+        total = step["points"]
+        tk.Label(self.main_container, text=step["prompt"], font=self.font_title,
+                 bg="#F5F3EF", fg="#2C3E50").pack(pady=20)
+        self.remaining_pts = tk.IntVar(value=total)
+        lbl_remain = tk.Label(self.main_container, font=self.font_subtitle,
+                              bg="#F5F3EF", fg="#E74C3C")
         lbl_remain.pack(pady=5)
+        lbl_remain.config(text=f"剩餘可分配點數：{total} 點")
 
         panel = tk.Frame(self.main_container, bg="white", bd=2, relief="ridge", padx=40, pady=25)
         panel.pack(pady=15)
+        self.alloc_vars = {option["id"]: tk.IntVar(value=0) for option in step["options"]}
 
-        # 企劃需求：不直接寫智力/桃花/社交/體魄，改寫行動選項
-        actions = [
-            ("📚 當卷王（精進課業）", "intel"),
-            ("💘 談感情（經營魅力）", "charm"),
-            ("🎸 玩社團（拓展人脈）", "social"),
-            ("🏋️ 去擼鐵（鍛鍊體能）", "body")
-        ]
+        def adjust_point(key, delta, maximum):
+            current = self.alloc_vars[key].get()
+            remaining = self.remaining_pts.get()
+            if not 0 <= current + delta <= maximum or remaining - delta < 0:
+                return
+            self.alloc_vars[key].set(current + delta)
+            self.remaining_pts.set(remaining - delta)
+            lbl_remain.config(text=f"剩餘可分配點數：{remaining - delta} 點")
 
-        self.alloc_vars = {key: tk.IntVar(value=0) for _, key in actions}
+        for option in step["options"]:
+            key, maximum = option["id"], option["max_points"]
+            row = tk.Frame(panel, bg="white")
+            row.pack(fill="x", pady=12)
+            tk.Label(row, text=f"{option['text']}（最多 {maximum} 點）", font=self.font_subtitle,
+                     bg="white", width=24, anchor="w").pack(side="left")
+            tk.Button(row, text="－", font=self.font_btn, width=3,
+                      command=lambda k=key, m=maximum: adjust_point(k, -1, m)).pack(side="left")
+            tk.Label(row, textvariable=self.alloc_vars[key], font=self.font_subtitle,
+                     bg="#ECF0F1", width=5).pack(side="left")
+            tk.Button(row, text="＋", font=self.font_btn, width=3,
+                      command=lambda k=key, m=maximum: adjust_point(k, 1, m)).pack(side="left")
 
-        def adjust_point(key, delta):
-            cur = self.alloc_vars[key].get()
-            rem = self.remaining_pts.get()
-            if delta > 0 and rem > 0:
-                self.alloc_vars[key].set(cur + 1)
-                self.remaining_pts.set(rem - 1)
-            elif delta < 0 and cur > 0:
-                self.alloc_vars[key].set(cur - 1)
-                self.remaining_pts.set(rem + 1)
-            lbl_remain.config(text=f"剩餘可分配點數：{self.remaining_pts.get()} 點")
-
-        for idx, (label_text, key) in enumerate(actions):
-            row_f = tk.Frame(panel, bg="white")
-            row_f.pack(fill="x", pady=12)
-
-            tk.Label(row_f, text=label_text, font=self.font_subtitle, bg="white", width=22, anchor="w").pack(side="left")
-
-            tk.Button(
-                row_f, text="－", font=self.font_btn, width=3,
-                command=lambda k=key: adjust_point(k, -1)
-            ).pack(side="left", padx=10)
-
-            tk.Label(row_f, textvariable=self.alloc_vars[key], font=self.font_subtitle, bg="#ECF0F1", width=5).pack(side="left")
-
-            tk.Button(
-                row_f, text="＋", font=self.font_btn, width=3,
-                command=lambda k=key: adjust_point(k, 1)
-            ).pack(side="left", padx=10)
-
-        btn_confirm = tk.Button(
-            self.main_container, text="確認分配並進入學期 ▶", font=self.font_btn,
-            bg="#27AE60", fg="white", width=24, height=2, cursor="hand2",
-            command=self.on_confirm_allocation
-        )
-        btn_confirm.pack(pady=20)
+        tk.Button(self.main_container, text="確認分配 ▶", font=self.font_btn,
+                  bg="#27AE60", fg="white", width=24, height=2,
+                  command=self.on_confirm_allocation).pack(pady=20)
 
     def on_confirm_allocation(self):
-        if self.remaining_pts.get() > 0:
-            messagebox.showwarning("提示", "你還有點數沒有分配完喔！")
-            return
-        # TODO: 邏輯組將 self.alloc_vars 的加點寫入角色屬性並檢查滿25分觸發任務
-        self.next_stage()
+        allocation = {stat: value.get() for stat, value in self.alloc_vars.items()}
+        if self.submit_choice(allocation) is not None:
+            self.render_current_stage()
 
     # ==========================================
     # 畫面 D：通用事件介面 (大事件 4選1 / 隨機事件 2選1)
@@ -367,31 +287,38 @@ class BossyProfessorGameUI:
         hint = "（大事件：將依據成功率判定成功或失敗）" if is_major else "（隨機事件：二選一直接觸發結果）"
         tk.Label(btn_area, text=f"請做出你的選擇 {hint}：", font=self.font_small, bg="#F5F3EF", fg="#7F8C8D").pack(anchor="w", pady=(0, 8))
 
-        for idx, opt_text in enumerate(options):
+        for option in options:
             btn = tk.Button(
-                btn_area, text=opt_text, font=self.font_btn,
+                btn_area, text=option["text"], font=self.font_btn,
                 bg="#34495E" if is_major else "#16A085", fg="white",
                 anchor="w", padx=20, height=2, cursor="hand2",
-                command=lambda i=idx, t=opt_text: self.on_event_option_click(i, t, is_major)
+                command=lambda choice_id=option["id"]: self.on_event_option_click(choice_id)
             )
             btn.pack(fill="x", pady=5)
 
-    def on_event_option_click(self, option_idx, option_text, is_major):
-        # TODO: 邏輯組在此計算成功率(50%或70%)、加減屬性與好感度，並回傳結果文字
-        demo_result = f"你選擇了：{option_text}\n\n【事件結果顯示區】\n判定成功！對應屬性已更新（此處文字將由邏輯組動態填入）。"
-        messagebox.showinfo("事件結算", demo_result)
-        self.next_stage()
+    def on_event_option_click(self, choice_id):
+        result = self.submit_choice(choice_id)
+        if result is None:
+            return
+        lines = [result["text"]]
+        if "success" in result:
+            lines.insert(0, "成功！" if result["success"] else "失敗。")
+        changes = [
+            f"{STAT_LABELS[stat]} {'+' if delta > 0 else ''}{format_value(delta)}"
+            for stat, delta in result["stat_changes"].items() if delta
+        ]
+        if changes:
+            lines.append("、".join(changes))
+        messagebox.showinfo("事件結算", "\n".join(lines))
+        self.render_current_stage()
 
-    # ==========================================
-    # 畫面 E：期中考後骰子與重分配介面
-    # ==========================================
     def build_midterm_dice_screen(self):
         frame = tk.Frame(self.main_container, bg="#F5F3EF")
         frame.place(relx=0.5, rely=0.5, anchor="center")
 
         tk.Label(frame, text="【期中考週結束】命運骰子時刻！", font=self.font_title, bg="#F5F3EF", fg="#2C3E50").pack(pady=10)
         tk.Label(
-            frame, text="擲出一顆骰子決定期中後獲得的額外點數，並可重新調整原始分配！",
+            frame, text="揭曉期中骰點，分配本次獲得的額外點數。",
             font=self.font_body, bg="#F5F3EF", fg="#555555"
         ).pack(pady=5)
 
@@ -402,41 +329,34 @@ class BossyProfessorGameUI:
         self.lbl_dice_result.pack(pady=20)
 
         self.btn_roll = tk.Button(
-            frame, text="點擊擲骰子！", font=self.font_subtitle,
+            frame, text="揭曉骰點", font=self.font_subtitle,
             bg="#E67E22", fg="white", width=18, height=2, cursor="hand2",
             command=self.on_roll_dice
         )
         self.btn_roll.pack(pady=10)
 
     def on_roll_dice(self):
-        # TODO: 邏輯組依角色(如角色E機率1:2)決定骰子點數
-        rolled_points = 5  # 介面展示用假點數
-        self.lbl_dice_result.config(text=f"🎲 {rolled_points} 點")
-        messagebox.showinfo("骰子結果", f"你擲出了 {rolled_points} 點！接下來進入期中點數分配畫面。")
+        step = self.game.get_current_step()
+        rolled_points = step["rolled_points"]
+        messagebox.showinfo("骰子結果", f"你擲出了 {rolled_points} 點！")
         self.clear_container()
-        self.build_allocation_screen(mode="MID", bonus_points=rolled_points)
+        self.build_allocation_screen(step)
 
-    # ==========================================
-    # 畫面 F：期末總結與五位教授成績單 + 最終稱號
-    # ==========================================
-    def build_summary_screen(self):
+    def build_summary_screen(self, step):
+        ending = step["ending"]
         tk.Label(self.main_container, text="🎓 學期結束：政大期末成績單與稱號總結", font=self.font_title, bg="#F5F3EF", fg="#2C3E50").pack(pady=15)
 
         # 成績表格區 (對應五位教授)
         table_frame = tk.Frame(self.main_container, bg="white", bd=2, relief="groove", padx=20, pady=15)
         table_frame.pack(padx=50, fill="x")
 
-        headers = ["授課教授", "課程特色 (涼/甜)", "教授好感度", "期末考成績", "單科總評"]
+        headers = ["授課教授", "課程特色（涼／甜）", "期末考成績"]
         for c, h in enumerate(headers):
             tk.Label(table_frame, text=h, font=self.font_btn, bg="#ECF0F1", fg="#2C3E50", width=16, pady=6).grid(row=0, column=c, padx=2, pady=2)
 
-        # 介面展示用假資料 (未來由邏輯組代入五位教授公式結果)
         prof_rows = [
-            ("教授甲：梅友墘", "涼3 / 甜4", "38", "92", "85.0"),
-            ("教授乙：柳如煙", "涼1 / 甜1", "25", "60", "51.0"),
-            ("教授丙：林嘉菇", "涼5 / 甜5", "46", "100 (封頂)", "96.5"),
-            ("教授丁：傅布啟", "涼2 / 甜4", "34", "88", "79.0"),
-            ("教授戊：莊家盈", "涼4 / 甜3", "40", "85", "81.2")
+            (exam["name"], f"涼{exam['ease']} / 甜{exam['sweetness']}", f"{exam['score']:.2f}")
+            for exam in step["exam_results"]
         ]
 
         for r, row_data in enumerate(prof_rows, start=1):
@@ -448,17 +368,17 @@ class BossyProfessorGameUI:
         result_box.pack(padx=50, pady=15, fill="x")
 
         tk.Label(
-            result_box, text="學期總平均：78.5 分  ｜  學業判定：【過！】",
+            result_box, text=f"學期總平均：{ending['score']:.2f} 分  ｜  學業判定：【{ending['academic_label']}】",
             font=self.font_subtitle, bg="#FCF3CF", fg="#B7950B"
         ).pack(anchor="w")
 
         tk.Label(
-            result_box, text="屬性標籤：社交【一般】 ｜ 體魄【高】 ｜ 桃花【單身萬歲】",
+            result_box, text="結局標籤：" + " ｜ ".join(ending["labels"]),
             font=self.font_body, bg="#FCF3CF", fg="#2C3E50"
         ).pack(anchor="w", pady=4)
 
         tk.Label(
-            result_box, text="最終稱號：★ 健康陽光歐趴生 ★",
+            result_box, text=f"最終稱號：★ {ending['comment']} ★",
             font=("Microsoft JhengHei", 18, "bold"), bg="#FCF3CF", fg="#C0392B"
         ).pack(anchor="w", pady=5)
 
@@ -470,7 +390,7 @@ class BossyProfessorGameUI:
         ).pack(pady=5)
 
     def restart_game(self):
-        self.current_stage_idx = 0
+        self.show_start = True
         self.render_current_stage()
 
 

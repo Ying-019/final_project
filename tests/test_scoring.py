@@ -26,11 +26,13 @@ class ScoringTest(unittest.TestCase):
         self.assertEqual(average_base_score(self.professors), Decimal("85.6"))
         self.assertEqual(semester_score(state), Decimal("82.4"))
 
-    def test_exam_score_adds_intelligence_and_caps(self):
+    def test_exam_scores_use_capped_weighted_base(self):
         state = new_game(self.student)
         state.stats["intelligence"] = Decimal("21.5")
-        self.assertEqual(exam_score(state, self.professors[1]), Decimal("69.5"))
-        self.assertEqual(exam_score(state, self.professors[2]), Decimal("100"))
+        self.assertEqual(
+            [exam_score(state, professor) for professor in self.professors],
+            [96, 48, 100, 96, 88],
+        )
 
     def test_perfect_intelligence(self):
         state = new_game(self.student)

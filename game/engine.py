@@ -12,6 +12,7 @@ from .dice import draw_random_events
 from .ending import EndingResult, build_ending
 from .events import resolve_main_event, resolve_random_event
 from .models import MainEvent, RandomEvent
+from .scoring import exam_score
 from .state import GameState, new_game
 
 
@@ -72,18 +73,34 @@ class Game:
         step: dict[str, Any] = {"phase": phase, "phase_name": STAGE_NAMES[phase]}
         if self._state is not None:
             step["stats"] = self._state.stats.copy()
+            step["affection"] = self._state.affection
+            step["student"] = {
+                "name": self._state.student.name,
+                "college": self._state.student.college,
+            }
         if phase == "character_selection":
             return {
                 **step,
                 "prompt": "請選擇角色",
                 "options": [
                     {"id": student.id, "text": student.name, "college": student.college,
-                     "description": student.description, "base_stats": student.base_stats.copy()}
+                     "description": student.description, "base_stats": student.base_stats.copy(),
+                     "event_multipliers": student.event_multipliers.copy(),
+                     "base_success_rate": student.base_major_event_success_rate,
+                     "die_weights": student.midterm_die_weights.copy()}
                     for student in self._students.values()
                 ],
             }
         if phase == "summary":
-            return {**step, "prompt": "遊戲結局", "options": [], "ending": self.get_ending()}
+            state = self._selected_state()
+            return {
+                **step, "prompt": "遊戲結局", "options": [], "ending": self.get_ending(),
+                "exam_results": [
+                    {"name": professor.name, "ease": professor.ease,
+                     "sweetness": professor.sweetness, "score": exam_score(state, professor)}
+                    for professor in self._professors
+                ],
+            }
         if phase in ("initial_allocation", "midterm_allocation"):
             state = self._selected_state()
             total = self._allocation_total(phase)
