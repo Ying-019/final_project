@@ -421,18 +421,21 @@ class BossyProfessorGameUI:
         table_frame = tk.Frame(self.main_container, bg="white", bd=2, relief="groove", padx=20, pady=8)
         table_frame.pack(padx=50, fill="x")
 
-        headers = ["授課教授", "課程特色（涼／甜）", "期末考成績"]
-        for c, h in enumerate(headers):
-            tk.Label(table_frame, text=h, font=self.font_btn, bg="#ECF0F1", fg="#2C3E50", width=16, pady=6).grid(row=0, column=c, padx=2, pady=2)
+        headers = ("授課教授", "課程特色（涼／甜）", "人物介紹")
+        widths = (16, 16, 30)
+        for column, (header, width) in enumerate(zip(headers, widths)):
+            tk.Label(table_frame, text=header, font=self.font_btn, bg="#ECF0F1",
+                     fg="#2C3E50", width=width, pady=6).grid(row=0, column=column, padx=2, pady=2)
 
-        prof_rows = [
-            (exam["name"], f"涼{exam['ease']} / 甜{exam['sweetness']}", f"{exam['score']:.2f}")
-            for exam in step["exam_results"]
-        ]
-
-        for r, row_data in enumerate(prof_rows, start=1):
-            for c, val in enumerate(row_data):
-                tk.Label(table_frame, text=val, font=self.font_body, bg="white", fg="#333333", width=16, pady=2).grid(row=r, column=c, padx=2, pady=2)
+        for row, professor in enumerate(step["exam_results"], start=1):
+            values = (
+                professor["name"],
+                f"涼{professor['ease']} / 甜{professor['sweetness']}",
+                professor["description"],
+            )
+            for column, (value, width) in enumerate(zip(values, widths)):
+                tk.Label(table_frame, text=value, font=self.font_body, bg="white", fg="#333333",
+                         width=width, wraplength=300, pady=2).grid(row=row, column=column, padx=2, pady=2)
 
         social = stat_tier(ending["stats"][SOCIAL])
         fitness = stat_tier(ending["stats"][FITNESS], stat=FITNESS)

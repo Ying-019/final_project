@@ -96,7 +96,7 @@ class Game:
             return {
                 **step, "prompt": "遊戲結局", "options": [], "ending": self.get_ending(),
                 "exam_results": [
-                    {"name": professor.name, "ease": professor.ease,
+                    {"name": professor.name, "description": professor.description, "ease": professor.ease,
                      "sweetness": professor.sweetness, "score": exam_score(state, professor)}
                     for professor in self._professors
                 ],
