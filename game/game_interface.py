@@ -35,7 +35,7 @@ class BossyProfessorGameUI:
     def __init__(self, root):
         self.root = root
         self.root.title("霸道教授愛上我 - 政大生存模擬器")
-        self.root.geometry("960x680")
+        self.root.geometry("1080x680")
         self.root.resizable(False, False)
         self.root.configure(bg="#F5F3EF")
 
@@ -77,11 +77,11 @@ class BossyProfessorGameUI:
             text="",
             fg="#F1C40F", bg="#2C3E50", font=self.font_body
         )
-        self.lbl_stats.pack(side="right", padx=20, pady=12)
+        self.lbl_stats.pack(side="right", padx=(20, 8), pady=12)
 
     def update_top_bar(self, step):
         student = step["student"]
-        self.lbl_char_info.config(text=f"角色：{student['name']}（{student['college']}）")
+        self.lbl_char_info.config(text=f"{student['name']}（{student['college']}）")
         stats = [
             f"{label}: {format_value(step['stats'][stat])}/{STAT_MAX}"
             for stat, label in STAT_NAMES.items()
@@ -420,6 +420,7 @@ class BossyProfessorGameUI:
         # 成績表格區 (對應五位教授)
         table_frame = tk.Frame(self.main_container, bg="white", bd=2, relief="groove", padx=20, pady=8)
         table_frame.pack(padx=50, fill="x")
+        table_frame.grid_anchor("center")
 
         headers = ("授課教授", "課程特色（涼／甜）", "人物介紹")
         widths = (16, 16, 30)
