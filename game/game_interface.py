@@ -163,7 +163,7 @@ class BossyProfessorGameUI:
 
         btn_start = tk.Button(
             frame, text="開始新學期 ▶", font=("Microsoft JhengHei", 14, "bold"),
-            bg="#E74C3C", fg="white", width=20, height=2, cursor="hand2",
+            bg="#E74C3C", fg="black", width=20, height=2, cursor="hand2",
             command=self.start_game
         )
         btn_start.pack(pady=25)
@@ -216,7 +216,7 @@ class BossyProfessorGameUI:
                          anchor="w", justify="left", wraplength=320).pack(fill="x")
 
             btn = tk.Button(
-                card, text="選擇", font=self.font_btn, bg="#3498DB", fg="white", width=7, cursor="hand2",
+                card, text="選擇", font=self.font_btn, bg="#3498DB", fg="black", width=7, cursor="hand2",
                 command=lambda student_id=option["id"]: self.on_select_character(student_id)
             )
             btn.grid(row=1, column=0, columnspan=2, sticky="e", pady=(4, 0))
@@ -233,7 +233,7 @@ class BossyProfessorGameUI:
                  bg="#F5F3EF", fg="#2C3E50").pack(pady=20)
         self.remaining_pts = tk.IntVar(value=total)
         lbl_remain = tk.Label(self.main_container, font=self.font_subtitle,
-                              bg="#F5F3EF", fg="#E74C3C")
+                              bg="#F5F3EF", fg="black")
         lbl_remain.pack(pady=5)
         lbl_remain.config(text=f"剩餘可分配點數：{total} 點")
 
@@ -257,16 +257,16 @@ class BossyProfessorGameUI:
             icon = self.load_image("icons", ALLOCATION_ICONS[key])
             tk.Label(row, image=icon, bg="white", borderwidth=0).pack(side="left", padx=(0, 8))
             tk.Label(row, text=f"{option['text']}（最多 {maximum} 點）", font=self.font_subtitle,
-                     bg="white", width=24, anchor="w").pack(side="left")
-            tk.Button(row, text="－", font=self.font_btn, width=3,
+                     bg="white", fg="black", width=24, anchor="w").pack(side="left")
+            tk.Button(row, text="－", font=self.font_btn, fg="black", width=3,
                       command=lambda k=key, m=maximum: adjust_point(k, -1, m)).pack(side="left")
             tk.Label(row, textvariable=self.alloc_vars[key], font=self.font_subtitle,
-                     bg="#ECF0F1", width=5).pack(side="left")
-            tk.Button(row, text="＋", font=self.font_btn, width=3,
+                     bg="#ECF0F1", fg="black", width=5).pack(side="left")
+            tk.Button(row, text="＋", font=self.font_btn, fg="black", width=3,
                       command=lambda k=key, m=maximum: adjust_point(k, 1, m)).pack(side="left")
 
         tk.Button(self.main_container, text="確認分配 ▶", font=self.font_btn,
-                  bg="#27AE60", fg="white", width=24, height=2,
+                  bg="#27AE60", fg="black", width=24, height=2,
                   command=self.on_confirm_allocation).pack(pady=20)
 
     def on_confirm_allocation(self):
@@ -311,7 +311,7 @@ class BossyProfessorGameUI:
         for option in options:
             btn = tk.Button(
                 btn_area, text=option["text"], font=self.font_btn,
-                bg="#34495E" if is_major else "#16A085", fg="white",
+                bg="#34495E" if is_major else "#16A085", fg="black",
                 anchor="w", padx=20, height=2, cursor="hand2",
                 command=lambda choice_id=option["id"]: self.on_event_option_click(choice_id)
             )
@@ -352,7 +352,7 @@ class BossyProfessorGameUI:
 
         animated = tk.Label(dialog, image=frames[0], bg="#F5F3EF", borderwidth=0)
         animated.pack(padx=24, pady=(16, 8))
-        tk.Label(dialog, text=text, font=self.font_body, bg="#F5F3EF",
+        tk.Label(dialog, text=text, font=self.font_body, bg="#F5F3EF", fg="black",
                  wraplength=460, justify="left").pack(padx=24, pady=8)
 
         def animate(index):
@@ -367,7 +367,7 @@ class BossyProfessorGameUI:
 
         timer = dialog.after(280, animate, 1)
         dialog.protocol("WM_DELETE_WINDOW", close_result)
-        button = tk.Button(dialog, text="繼續", font=self.font_btn, command=close_result)
+        button = tk.Button(dialog, text="繼續", font=self.font_btn, fg="black", command=close_result)
         button.pack(pady=(8, 16))
         dialog.grab_set()
         button.focus_set()
@@ -388,7 +388,7 @@ class BossyProfessorGameUI:
 
         self.btn_roll = tk.Button(
             frame, text="擲骰", font=self.font_subtitle,
-            bg="#E67E22", fg="white", width=18, height=2, cursor="hand2",
+            bg="#E67E22", fg="black", width=18, height=2, cursor="hand2",
             command=self.on_roll_dice
         )
         self.btn_roll.pack(pady=10)
@@ -453,7 +453,7 @@ class BossyProfessorGameUI:
         # 重新遊玩按鈕
         tk.Button(
             self.main_container, text="再玩一局 ↻", font=self.font_btn,
-            bg="#2C3E50", fg="white", width=16, height=2, cursor="hand2",
+            bg="#2C3E50", fg="black", width=16, height=2, cursor="hand2",
             command=self.restart_game
         ).pack(pady=5)
 
