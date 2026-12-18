@@ -44,9 +44,9 @@ Windows 可將上述指令中的 `python3` 換成 `py`。
 |---|---|
 | [`game/engine.py`](game/engine.py) | 串起選角、配點、事件與結局，處理介面傳入的選擇。 |
 | [`game/game_interface.py`](game/game_interface.py)、[`game/main.py`](game/main.py) | Tkinter 圖形介面與終端機試玩入口。 |
-| `game/data_loader.py`、`game/models.py`、`game/state.py`、`game/constants.py` | 載入與驗證資料，定義資料結構、當局狀態與共用常數。 |
-| `game/allocation.py`、`game/dice.py`、`game/events.py`、`game/rules.py` | 處理配點、隨機判定、事件結算與數值變動。 |
-| `game/scoring.py`、`game/ending.py` | 計算學期成績、分級並查出對應的評語與標籤。 |
+| [`game/data_loader.py`](game/data_loader.py)、[`game/models.py`](game/model.py)、[`game/state.py`](game/state.py)、[`game/constants.py`](game/constants.py) | 載入與驗證資料，定義資料結構、當局狀態與共用常數。 |
+| [`game/allocation.py`](game/allocation.py)、[`game/dice.py`](game/dice.py)、[`game/events.py`](game/events.py)、[`game/rules.py`](game/rules.py) | 處理配點、隨機判定、事件結算與數值變動。 |
+| [`game/scoring.py`](game/scoring.py)、[`game/ending.py`](game/ending.py) | 計算學期成績、分級並查出對應的評語與標籤。 |
 | [`data/`](data/) | 角色、教授、事件與結局的 JSON 資料。 |
 | [`assets/`](assets/) | 封面、頭像、事件插圖、動畫與獎狀。 |
 | [`tests/`](tests/) | 驗證規則、成績、事件、結局與整局流程的自動化測試。 |
